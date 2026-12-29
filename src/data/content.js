@@ -28,13 +28,13 @@ export const building = {
   items: [
     {
       name: 'Job Crawler',
-      label: 'Python · Claude',
-      summary: 'Crawls public job boards, scores each role against my résumé with Claude, and sends me a daily digest.',
+      label: 'Python · LLM scoring',
+      summary: 'Crawls public job boards, uses an LLM to score each role against my résumé, and sends me a daily digest.',
       url: '',
     },
     {
       name: 'TrippyAI',
-      label: 'Claude Code plugin · Co-built',
+      label: 'AI agents · Co-built',
       summary: 'A team of AI agents that turns one prompt into a trip brief: flights, hotels, scams to avoid and FAQs.',
       url: '',
     },
