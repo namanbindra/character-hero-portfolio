@@ -26,8 +26,8 @@ Settings → Pages. Vercel also works: import the repository, no settings needed
 
 ## The avatar
 
-`character-hero/` holds the original artwork: a background plate and a sheet of
-49 frames. `scripts/extract_frames.py` removes the white background and writes
+The original artwork (`character-hero/`: a background plate and a sheet of 49
+frames) is private and not in this repository. `scripts/extract_frames.py` removes the white background and writes
 transparent WebP frames to `public/avatar/`, in two sizes (`sm` is for phones).
 
 | Frames | Pose |
@@ -47,3 +47,7 @@ python3 -m venv .venv
 
 `src/hooks/useAvatar.js` maps the pointer to a frame. The `FEEL` values at the
 top set how fast and how far the head turns.
+
+## Rights
+
+The avatar artwork is © Naman Bindra. All rights reserved; please do not reuse it.

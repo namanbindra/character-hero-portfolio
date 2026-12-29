@@ -14,3 +14,6 @@ __pycache__/
 # Design reference and packaged zip: not part of the site
 website-reference.png
 *.zip
+
+# Original avatar artwork: kept on this computer only
+character-hero/
