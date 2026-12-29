@@ -1,0 +1,68 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  gap: 1.5rem 3rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(4rem, 11vh, 7.5rem) var(--gutter);
+  scroll-margin-top: 1.5rem;
+}
+.section + .section { border-top: 1px solid var(--line); }
+.section h2 { font: 400 clamp(2rem, 3.4vw, 2.9rem)/1.4 var(--script); }
+
+.row {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.35rem 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:first-child { padding-top: 0.6rem; }
+.row:last-child { border-bottom: 0; }
+.row h3 { font-size: 1.75rem; font-weight: 400; line-height: 1.2; }
+.row p { color: var(--muted); }
+
+.points { display: grid; gap: 0.55rem; max-width: 36em; margin-top: 0.8rem; }
+.row .points li { position: relative; padding-left: 1.1rem; font-size: 1.15rem; line-height: 1.4; }
+.points li::before {
+  content: '';
+  position: absolute;
+  top: 0.68em;
+  left: 0;
+  width: 5px;
+  height: 1px;
+  background: var(--accent);
+}
+.skills { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.skills .row { padding: 0.7rem 0; border: 0; }
+.row .skill-items { color: var(--text); }
+.project-row p { max-width: 34em; }
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font: 500 0.95rem/1.6 var(--mono);
+  color: var(--accent);
+}
+
+.section-text { padding-top: 0.6rem; }
+.contact { display: grid; justify-items: start; gap: 0.9rem; padding-top: 0.6rem; }
+.contact-email {
+  font-size: clamp(1.7rem, 4vw, 3rem);
+  line-height: 1.2;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.contact-link { font: 500 0.95rem/1.6 var(--mono); }
+
+@media (hover: hover) {
+  .row a:hover { color: var(--accent); }
+  .text-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .contact a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}
+@media (max-width: 760px) {
+  .section { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); }
+}

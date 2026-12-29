@@ -1,0 +1,212 @@
+import { useEffect } from 'react'
+import manifest from '../data/avatar.json'
+
+const { width, height, head, frames: COUNT, left: LEFT, center: CENTER, right: RIGHT, blink } = manifest
+
+const FEEL = {
+  track: 0.13, // seconds to catch up with the cursor
+  home: 0.32, // seconds to settle back to centre
+  reach: 0.8, // share of the half-width that gives a full turn
+  blinkEvery: [2600, 5600], // ms between blinks at rest
+  blinkFrame: 42, // ms per blink frame
+}
+const BLINK = [...blink, ...[...blink].reverse()]
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+
+async function loadImage(url) {
+  const img = new Image()
+  img.src = url
+  await img.decode()
+  // An ImageBitmap is already decoded, so the first draw never stutters.
+  return window.createImageBitmap ? createImageBitmap(img) : img
+}
+
+/**
+ * Turns the head towards the pointer while it is over `areaRef`.
+ * The canvas has the same pixel size as the artwork and CSS scales it, so the
+ * head always lands on whole pixels and no seam can show around it.
+ */
+export function useAvatar(canvasRef, areaRef) {
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const area = areaRef.current
+    const ctx = canvas.getContext('2d')
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const size = matchMedia('(max-width: 700px)').matches ? 'sm' : 'lg'
+    const k = manifest.sizes[size]
+    const url = (name) => `${import.meta.env.BASE_URL}avatar/${size}/${name}.webp`
+    const box = [head.x * k, head.y * k, head.width * k, head.height * k]
+
+    canvas.width = width * k
+    canvas.height = height * k
+
+    let stopped = false
+    let ready = false
+    let body = null
+    const frames = new Array(COUNT)
+    let raf = 0
+    let last = 0
+    let drawn = ''
+    let pos = CENTER
+    let vel = 0
+    let target = CENTER
+    let smooth = FEEL.home
+    let blinkAt = Infinity
+    let blinkStart = 0
+
+    // ---------- Drawing ----------
+    const paint = (a, b = a, t = 0) => {
+      const key = `${a}:${b}:${t}`
+      if (key === drawn) return
+      drawn = key
+      ctx.clearRect(...box)
+      // Adding the two weighted frames is a true cross-fade, edges included.
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalAlpha = 1 - t
+      ctx.drawImage(frames[a], ...box)
+      if (t > 0) {
+        ctx.globalAlpha = t
+        ctx.drawImage(frames[b], ...box)
+      }
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'source-over'
+      canvas.dataset.frame = t > 0.5 ? b : a
+    }
+
+    const paintTurn = () => {
+      const a = clamp(Math.floor(pos), LEFT, RIGHT)
+      const b = Math.min(a + 1, RIGHT)
+      // Steep blend: a frame is nearly always sharp, never a lingering double.
+      const t = clamp((pos - a - 0.25) / 0.5, 0, 1)
+      paint(a, b, Math.round(t * t * (3 - 2 * t) * 50) / 50)
+    }
+
+    // ---------- Motion ----------
+    // Critically damped spring: no overshoot, same feel at any refresh rate.
+    const spring = (dt) => {
+      const o = 2 / smooth
+      const x = o * dt
+      const e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+      const d = pos - target
+      const m = (vel + o * d) * dt
+      vel = (vel - o * m) * e
+      pos = target + (d + m) * e
+      if (Math.abs(pos - target) < 0.004 && Math.abs(vel) < 0.02) {
+        pos = target
+        vel = 0
+      }
+    }
+
+    const planBlink = (now) => {
+      const [a, b] = FEEL.blinkEvery
+      blinkStart = 0
+      blinkAt = now + a + Math.random() * (b - a)
+    }
+
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick)
+      const dt = Math.min((now - last) / 1000, 0.05)
+      last = now
+      spring(dt)
+      if (pos !== CENTER || target !== CENTER) {
+        planBlink(now)
+        return paintTurn()
+      }
+      if (!blinkStart && now >= blinkAt) blinkStart = now
+      if (blinkStart) {
+        const f = BLINK[Math.floor((now - blinkStart) / FEEL.blinkFrame)]
+        if (f !== undefined) return paint(f)
+        planBlink(now)
+      }
+      paintTurn()
+    }
+
+    // Runs only when it can be seen and motion is allowed.
+    let visible = true
+    const update = () => {
+      cancelAnimationFrame(raf)
+      if (stopped || !ready) return
+      if (still.matches) {
+        pos = target = CENTER
+        vel = 0
+        return paintTurn()
+      }
+      if (document.hidden || !visible) return
+      last = performance.now()
+      planBlink(last)
+      raf = requestAnimationFrame(tick)
+    }
+
+    // ---------- Input ----------
+    const home = () => {
+      target = CENTER
+      smooth = FEEL.home
+    }
+    // Listens on the window so the floating navbar does not count as leaving.
+    const follow = (e) => {
+      const r = area.getBoundingClientRect()
+      if (e.clientY < r.top || e.clientY > r.bottom) return home()
+      const c = canvas.getBoundingClientRect()
+      const mid = c.left + c.width / 2
+      const n = clamp((e.clientX - mid) / ((r.width / 2) * FEEL.reach), -1, 1)
+      // a little quicker near the middle, softer towards a full turn
+      const turn = Math.sign(n) * Math.abs(n) ** 0.85
+      const span = turn < 0 ? CENTER - LEFT : RIGHT - CENTER
+      target = CENTER + Math.round(turn * span) // whole frames, so it settles sharp
+      smooth = FEEL.track
+    }
+    const release = (e) => {
+      if (e.pointerType !== 'mouse') home()
+    }
+
+    const listeners = [
+      [window, 'pointermove', follow],
+      [window, 'pointerdown', follow],
+      [window, 'pointerup', release],
+      [window, 'pointercancel', home],
+      [window, 'blur', home],
+      [document.documentElement, 'pointerleave', home],
+      [document, 'visibilitychange', update],
+      [still, 'change', update],
+    ]
+    listeners.forEach(([t, type, fn]) => t.addEventListener(type, fn))
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      update()
+    })
+    seen.observe(canvas)
+
+    // ---------- Loading: centre pose first, then every other frame ----------
+    const name = (i) => String(i).padStart(2, '0')
+    ;(async () => {
+      try {
+        ;[body, frames[CENTER]] = await Promise.all([loadImage(url('body')), loadImage(url(name(CENTER)))])
+        if (stopped) return
+        ctx.drawImage(body, 0, 0, canvas.width, canvas.height)
+        paint(CENTER)
+        canvas.dataset.state = 'shown'
+        if (still.matches) await new Promise((go) => still.addEventListener('change', go, { once: true }))
+        await Promise.all(
+          Array.from({ length: COUNT }, async (_, i) => {
+            if (!frames[i]) frames[i] = await loadImage(url(name(i)))
+          }),
+        )
+        if (stopped) return
+        ready = true
+        canvas.dataset.state = 'ready'
+        update()
+      } catch (err) {
+        console.error('Avatar frames failed to load', err)
+      }
+    })()
+
+    return () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+      seen.disconnect()
+      listeners.forEach(([t, type, fn]) => t.removeEventListener(type, fn))
+      ;[body, ...frames].forEach((b) => b?.close?.())
+    }
+  }, [canvasRef, areaRef])
+}

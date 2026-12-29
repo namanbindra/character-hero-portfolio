@@ -1,0 +1,47 @@
+:root {
+  --bg: #f4f1ee;
+  --surface: #fbf9f7;
+  --text: #2e2b2d;
+  --muted: #7d7777;
+  --line: #e2dcd7;
+  --button: #34343c;
+  --button-text: #f4f1ee;
+  --status: #6fae8a;
+  --desk-top: #e9e4df;
+  --desk-front: #dcd6d0;
+  --glow: transparent;
+  --shadow: 0 14px 34px -12px rgb(46 43 45 / 0.2), 0 2px 6px rgb(46 43 45 / 0.05);
+
+  --script: 'Pacifico', cursive;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+
+  --gutter: clamp(1.25rem, 6vw, 7rem);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #1b1a1d;
+  --surface: #232226;
+  --text: #f0ece8;
+  --muted: #a19a9a;
+  --line: #37353a;
+  --button: #f0ece8;
+  --button-text: #2e2b2d;
+  --desk-top: #3b393f;
+  --desk-front: #2f2d32;
+  --glow: rgb(143 170 224 / 0.2);
+  --shadow: 0 14px 34px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.05);
+  color-scheme: dark;
+}
+
+/* Accents. --swatch is the dot in the palette menu. */
+[data-accent='navy'] { --accent: #1f3a68; --tint: #e6eaf2; --swatch: #1f3a68; }
+[data-accent='forest'] { --accent: #2f5d46; --tint: #e3ece6; --swatch: #2f5d46; }
+[data-accent='brick'] { --accent: #9a2f2a; --tint: #f3e4e1; --swatch: #9a2f2a; }
+[data-accent='ochre'] { --accent: #8a5a14; --tint: #f2e9d8; --swatch: #b27a22; }
+
+[data-theme='dark'][data-accent='navy'] { --accent: #8faae0; --tint: #26304a; }
+[data-theme='dark'][data-accent='forest'] { --accent: #86c2a0; --tint: #213a2e; }
+[data-theme='dark'][data-accent='brick'] { --accent: #e8938b; --tint: #452724; }
+[data-theme='dark'][data-accent='ochre'] { --accent: #e0b26a; --tint: #40321b; }

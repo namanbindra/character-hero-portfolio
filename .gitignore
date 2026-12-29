@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env
+.env.*
+*.log
+.vscode/
+.idea/
+.vercel/
+__pycache__/
+.venv/
+
+# Design reference and packaged zip: not part of the site
+website-reference.png
+*.zip

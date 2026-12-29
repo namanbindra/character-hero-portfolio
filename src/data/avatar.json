@@ -1,0 +1,23 @@
+{
+  "width": 1216,
+  "height": 1070,
+  "head": {
+    "x": 276,
+    "y": 0,
+    "width": 640,
+    "height": 720
+  },
+  "frames": 49,
+  "left": 0,
+  "center": 23,
+  "right": 45,
+  "blink": [
+    46,
+    47,
+    48
+  ],
+  "sizes": {
+    "lg": 1.0,
+    "sm": 0.5
+  }
+}

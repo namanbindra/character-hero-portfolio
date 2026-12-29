@@ -1,0 +1,167 @@
+.hero {
+  position: relative;
+  min-height: max(100svh, 620px);
+  overflow: hidden;
+  touch-action: pan-y; /* sideways drags turn the head, vertical ones scroll */
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Text, left ---------- */
+.intro {
+  position: absolute;
+  z-index: 2;
+  top: clamp(4.5rem, 9.5vh, 8rem);
+  left: var(--gutter);
+  width: 33vw;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--accent);
+  font: 500 0.74rem/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1 {
+  margin-top: min(2.6vh, 1.5rem);
+  font: 400 clamp(2.6rem, min(4.5vw, 8vh), 5.4rem)/1.5 var(--script);
+  white-space: nowrap;
+}
+.tagline {
+  margin-top: 0.1em;
+  font-size: clamp(2rem, min(3.5vw, 6.2vh), 4.2rem);
+  line-height: 1.17;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.tagline strong { font-weight: 700; }
+.intro-text {
+  max-width: 17em;
+  margin-top: 0.9em;
+  font-size: clamp(1.25rem, min(1.8vw, 3.2vh), 2rem);
+  line-height: 1.32;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.3rem;
+  margin-top: min(4vh, 2.2rem);
+  padding: 0.5rem 0.55rem 0.5rem 1.8rem;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-text);
+  font: 500 0.95rem/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cta-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--button-text) 16%, transparent);
+  transition: transform 0.25s;
+}
+
+/* ---------- Avatar, centre ---------- */
+.avatar {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  width: min(46vw, 76svh);
+  aspect-ratio: 1216 / 1070;
+  transform: translateX(-50%);
+}
+/* Lifts dark hair off a dark page. Fades to nothing, so it has no edge. */
+.avatar::before {
+  content: '';
+  position: absolute;
+  inset: -20% -25% 0;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+}
+.avatar canvas { position: relative; display: block; width: 100%; height: 100%; }
+/* The desk top starts 967px down the 1070px artwork. */
+.avatar-desk {
+  position: absolute;
+  top: calc(967% / 10.7);
+  bottom: 0;
+  left: -22%;
+  right: -22%;
+  background: linear-gradient(var(--desk-top), var(--desk-front));
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+}
+
+/* ---------- Projects, right ---------- */
+.projects {
+  position: absolute;
+  z-index: 2;
+  top: 21vh;
+  right: calc(var(--gutter) * 0.6);
+  text-align: right;
+}
+.projects-title::before { content: '– '; }
+.projects-title::after { content: ' –'; }
+.projects ul { display: grid; gap: 1.35rem; margin: 1.5rem 0 2.2rem; }
+.project { position: relative; display: grid; gap: 0.3rem; padding-right: 1.4rem; }
+.project::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status);
+}
+.project-name { font: 500 1.08rem/1.3 var(--mono); letter-spacing: -0.02em; }
+.project-summary {
+  text-wrap: balance;
+  max-width: 17em;
+  margin-top: 0.15rem;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.3;
+}
+.projects .project { justify-items: end; }
+.hint { display: inline-flex; align-items: center; gap: 0.5rem; }
+.hint-touch { display: none; }
+
+@media (hover: hover) {
+  .cta:hover .cta-arrow { transform: translateX(3px); }
+  a.project:hover .project-name { color: var(--accent); }
+}
+@media (hover: none) {
+  .hint-mouse { display: none; }
+  .hint-touch { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint { display: none; } /* the head stays still, so do not promise otherwise */
+}
+
+/* ---------- Stacked layout ---------- */
+@media (max-width: 960px) {
+  .hero { min-height: 0; border-bottom: 0; }
+  .intro, .avatar, .projects { position: relative; inset: auto; transform: none; width: auto; }
+  .intro { padding: 7rem var(--gutter) 0; }
+  h1 { margin-top: 1rem; font-size: clamp(2.5rem, 12vw, 4.5rem); }
+  .tagline { font-size: clamp(1.9rem, 9vw, 3.4rem); }
+  .intro-text { font-size: clamp(1.25rem, 5vw, 1.6rem); }
+  .cta { margin-top: 1.6rem; }
+  .avatar { width: min(92vw, 560px); margin: 2.2rem auto 0; }
+  .projects {
+    padding: 2.2rem var(--gutter);
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+    text-align: left;
+  }
+  .projects .project { justify-items: start; padding: 0 0 0 1.4rem; }
+  .project-summary { max-width: 32em; font-size: 1.15rem; }
+  .project::after { right: auto; left: 0; }
+}
