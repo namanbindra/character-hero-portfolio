@@ -18,6 +18,10 @@ npm run preview   # serves dist/
 All text is in `src/data/content.js`. An empty `url` shows the item as plain text instead of a link.
 Colours, including the accents in the palette menu, are in `src/styles/tokens.css`.
 
+The avatar's sweater follows the palette. To keep it red, set
+`shirtFollowsPalette: false` in `src/data/content.js`. The colours are the
+`--shirt` values in `tokens.css`.
+
 ## Deploy
 
 Live at **https://namanbindra.com** (`www` redirects there). Every push to `main`

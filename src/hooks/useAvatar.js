@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import manifest from '../data/avatar.json'
+import { avatar } from '../data/content.js'
+import { SHIRT_TOP, readTint, tintShirt } from './tintShirt.js'
 
 const { width, height, head, frames: COUNT, left: LEFT, center: CENTER, right: RIGHT, blink } = manifest
 
@@ -57,6 +59,42 @@ export function useAvatar(canvasRef, areaRef) {
     let blinkAt = Infinity
     let blinkStart = 0
 
+    // ---------- Sweater colour ----------
+    // Follows --shirt, which each accent sets. A frame is recoloured the first
+    // time it is drawn in a new colour, then kept.
+    let tint = null
+    let shirts = []
+    const readShirt = () => {
+      const hex = getComputedStyle(document.documentElement).getPropertyValue('--shirt')
+      tint = avatar.shirtFollowsPalette ? readTint(hex) : null
+      shirts = []
+    }
+    const drawHead = (i) => {
+      if (!tint) return ctx.drawImage(frames[i], ...box)
+      shirts[i] ??= tintShirt(frames[i], k, 'head', tint, i)
+      const [x, y, w] = box
+      const top = SHIRT_TOP * k
+      ctx.drawImage(frames[i], 0, 0, w, top, x, y, w, top)
+      ctx.drawImage(shirts[i], x, y + top)
+    }
+    const drawBody = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(body, 0, 0)
+      if (!tint) return
+      ctx.clearRect(0, SHIRT_TOP * k, canvas.width, canvas.height)
+      ctx.drawImage(tintShirt(body, k, 'body', tint), 0, SHIRT_TOP * k)
+    }
+    const repaint = () => {
+      readShirt()
+      if (!frames[CENTER]) return
+      drawBody()
+      const at = Number(canvas.dataset.frame ?? CENTER)
+      drawn = ''
+      paint(at)
+    }
+    const accentChange = new MutationObserver(repaint)
+    accentChange.observe(document.documentElement, { attributeFilter: ['data-accent'] })
+
     // ---------- Drawing ----------
     const paint = (a, b = a, t = 0) => {
       const key = `${a}:${b}:${t}`
@@ -66,10 +104,10 @@ export function useAvatar(canvasRef, areaRef) {
       // Adding the two weighted frames is a true cross-fade, edges included.
       ctx.globalCompositeOperation = 'lighter'
       ctx.globalAlpha = 1 - t
-      ctx.drawImage(frames[a], ...box)
+      drawHead(a)
       if (t > 0) {
         ctx.globalAlpha = t
-        ctx.drawImage(frames[b], ...box)
+        drawHead(b)
       }
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'source-over'
@@ -231,8 +269,7 @@ export function useAvatar(canvasRef, areaRef) {
       try {
         ;[body, frames[CENTER]] = await Promise.all([loadImage(url('body')), loadImage(url(name(CENTER)))])
         if (stopped) return
-        ctx.drawImage(body, 0, 0, canvas.width, canvas.height)
-        paint(CENTER)
+        repaint()
         canvas.dataset.state = 'shown'
         if (still.matches) await new Promise((go) => still.addEventListener('change', go, { once: true }))
         await Promise.all(
@@ -255,6 +292,7 @@ export function useAvatar(canvasRef, areaRef) {
       calm()
       cancelAnimationFrame(raf)
       seen.disconnect()
+      accentChange.disconnect()
       listeners.forEach(([t, type, fn]) => t.removeEventListener(type, fn))
       ;[body, ...frames].forEach((b) => b?.close?.())
     }

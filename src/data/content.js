@@ -23,6 +23,11 @@ export const hero = {
     'A smiling 3D character of Naman in navy headphones and a red patterned sweater, sitting at a desk and looking towards the cursor.',
 }
 
+export const avatar = {
+  // true: the sweater takes the palette colour. false: it is always the original red.
+  shirtFollowsPalette: true,
+}
+
 // The panel on the right of the hero. Both repositories are private, so no links yet.
 export const building = {
   title: 'Building right now',

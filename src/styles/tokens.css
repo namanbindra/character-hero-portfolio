@@ -36,11 +36,12 @@
   color-scheme: dark;
 }
 
-/* Accents. --swatch is the dot in the palette menu. */
-[data-accent='navy'] { --accent: #1f3a68; --tint: #e6eaf2; --swatch: #1f3a68; }
-[data-accent='forest'] { --accent: #2f5d46; --tint: #e3ece6; --swatch: #2f5d46; }
-[data-accent='brick'] { --accent: #9a2f2a; --tint: #f3e4e1; --swatch: #9a2f2a; }
-[data-accent='ochre'] { --accent: #8a5a14; --tint: #f2e9d8; --swatch: #b27a22; }
+/* Accents. --swatch is the dot in the palette menu; --shirt is the avatar's
+   sweater, where `original` keeps the red of the artwork. */
+[data-accent='navy'] { --shirt: #223d70; --accent: #1f3a68; --tint: #e6eaf2; --swatch: #1f3a68; }
+[data-accent='forest'] { --shirt: #2f7050; --accent: #2f5d46; --tint: #e3ece6; --swatch: #2f5d46; }
+[data-accent='brick'] { --shirt: original; --accent: #9a2f2a; --tint: #f3e4e1; --swatch: #9a2f2a; }
+[data-accent='ochre'] { --shirt: #c4842e; --accent: #8a5a14; --tint: #f2e9d8; --swatch: #b27a22; }
 
 [data-theme='dark'][data-accent='navy'] { --accent: #8faae0; --tint: #26304a; }
 [data-theme='dark'][data-accent='forest'] { --accent: #86c2a0; --tint: #213a2e; }
