@@ -56,10 +56,10 @@ export const resume = {
       dates: 'Jan 2025 – Present',
       current: true,
       points: [
-        'Designed and led AI Config Manager, where several LLM agents analyse enterprise configurations and recommend fixes. Bug-resolution time fell by about 60%.',
+        'Designed AI Config Manager, where several LLM agents analyse enterprise configurations and recommend fixes. Bug-resolution time fell by about 60%.',
         'Own backend components in Java and Spring Boot services that handle over 1B requests a month, and cut p95 latency by 30%.',
-        'Built the Time & Pay product from scratch in React. It is now live for all customers.',
-        'Led frontend development of Dynamic Labor Management in React and TypeScript, used by more than 10K enterprise users.',
+        'Built Time & Pay in React on top of UKG’s enterprise product, working with product and customer success teams to turn early customer feedback into shipped fixes. It is now live for all customers.',
+        'Worked on the frontend of Dynamic Labor Management in React and TypeScript, used by more than 10K enterprise users.',
         'Built an attestation agent on UKG’s Bryte AI platform that reduced L1 support tickets by 25%.',
       ],
     },
