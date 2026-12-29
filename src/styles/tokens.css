@@ -14,6 +14,7 @@
 
   --script: 'Pacifico', cursive;
   --serif: 'Instrument Serif', Georgia, serif;
+  --plain: 'Carlito', Calibri, Arial, sans-serif; /* résumé text: plain and easy to read */
   --mono: 'DM Mono', ui-monospace, monospace;
 
   --gutter: clamp(1.25rem, 6vw, 7rem);
