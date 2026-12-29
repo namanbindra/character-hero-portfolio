@@ -5,6 +5,7 @@ export const site = {
   logo: { first: 'Naman', last: 'bindra' },
   nav: [
     { label: 'Resume', href: '#resume' },
+    { label: 'Skills', href: '#skills' },
     { label: 'Blog', href: '#blog' },
   ],
 }
@@ -17,7 +18,7 @@ export const hero = {
   text: 'I build it, or learn my systems and build it yourself.',
   button: { label: 'Work with me', href: '#contact' },
   hint: 'Move your cursor to say hi',
-  hintTouch: 'Drag across me to say hi', // shown on phones and tablets
+  hintTouch: 'Tap or drag to say hi', // shown on phones and tablets
   avatarAlt:
     'A smiling 3D character of Naman in navy headphones and a red patterned sweater, sitting at a desk and looking towards the cursor.',
 }
@@ -79,13 +80,16 @@ export const resume = {
       ],
     },
     {
-      company: 'Vellore Institute of Technology (VIT)',
+      company: 'Vellore Institute of Technology (VIT) · 8.60 CGPA',
       role: 'B.Tech in Computer Science',
       dates: 'Graduated Jul 2021',
-      points: ['8.60 CGPA'],
     },
   ],
-  skills: [
+}
+
+export const skills = {
+  title: 'Skills',
+  groups: [
     { name: 'Languages', items: 'Java, Python, TypeScript, JavaScript' },
     { name: 'AI', items: 'AI agents, multi-agent orchestration, tool use, structured outputs, LLM evaluation' },
     { name: 'Backend', items: 'Spring Boot, REST APIs, microservices, Hibernate, Node.js, RabbitMQ' },

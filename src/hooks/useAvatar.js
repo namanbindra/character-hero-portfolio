@@ -9,6 +9,8 @@ const FEEL = {
   reach: 0.8, // share of the half-width that gives a full turn
   blinkEvery: [2600, 5600], // ms between blinks at rest
   blinkFrame: 42, // ms per blink frame
+  glance: 0.3, // seconds to turn during the hello and after a tap
+  hold: 1100, // ms a tap keeps his attention
 }
 const BLINK = [...blink, ...[...blink].reverse()]
 
@@ -156,17 +158,63 @@ export function useAvatar(canvasRef, areaRef) {
       target = CENTER + Math.round(turn * span) // whole frames, so it settles sharp
       smooth = FEEL.track
     }
-    const release = (e) => {
-      if (e.pointerType !== 'mouse') home()
+
+    // Touch: a tap makes him look there, a sideways drag moves the head. Scrolling
+    // up and down is ignored, so the head never twitches while reading.
+    let touch = null
+    let timers = []
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms))
+    const calm = () => {
+      timers.forEach(clearTimeout)
+      timers = []
+    }
+    const down = (e) => {
+      if (e.pointerType === 'mouse') return follow(e)
+      touch = { x: e.clientX, y: e.clientY, drag: false }
+    }
+    const move = (e) => {
+      if (e.pointerType === 'mouse') return follow(e)
+      if (!touch) return
+      const dx = Math.abs(e.clientX - touch.x)
+      if (!touch.drag && (dx < 8 || dx < Math.abs(e.clientY - touch.y))) return
+      if (!touch.drag) calm()
+      touch.drag = true
+      follow(e)
+    }
+    const up = (e) => {
+      if (e.pointerType === 'mouse' || !touch) return
+      const tapped = !touch.drag
+      touch = null
+      if (!tapped) return home()
+      calm()
+      follow(e)
+      smooth = FEEL.glance
+      later(home, FEEL.hold)
+    }
+    const cancel = () => {
+      if (touch?.drag) home()
+      touch = null
+    }
+
+    // On a touch screen he looks around once to show that he moves, then rests.
+    const hello = () => {
+      if (!matchMedia('(hover: none)').matches || still.matches) return
+      const look = (frame) => () => {
+        target = frame
+        smooth = FEEL.glance
+      }
+      later(look(LEFT), 500)
+      later(look(RIGHT), 1500)
+      later(home, 2600)
     }
 
     const listeners = [
-      [window, 'pointermove', follow],
-      [window, 'pointerdown', follow],
-      [window, 'pointerup', release],
-      [window, 'pointercancel', home],
+      [window, 'pointermove', move],
+      [window, 'pointerdown', down],
+      [window, 'pointerup', up],
+      [window, 'pointercancel', cancel],
       [window, 'blur', home],
-      [document.documentElement, 'pointerleave', home],
+      [document.documentElement, 'pointerleave', (e) => e.pointerType !== 'touch' && home()],
       [document, 'visibilitychange', update],
       [still, 'change', update],
     ]
@@ -196,6 +244,7 @@ export function useAvatar(canvasRef, areaRef) {
         ready = true
         canvas.dataset.state = 'ready'
         update()
+        hello()
       } catch (err) {
         console.error('Avatar frames failed to load', err)
       }
@@ -203,6 +252,7 @@ export function useAvatar(canvasRef, areaRef) {
 
     return () => {
       stopped = true
+      calm()
       cancelAnimationFrame(raf)
       seen.disconnect()
       listeners.forEach(([t, type, fn]) => t.removeEventListener(type, fn))

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { hero } from '../data/content.js'
 import Avatar from './Avatar.jsx'
+import Hint from './Hint.jsx'
 import ProjectPanel from './ProjectPanel.jsx'
 import { ArrowIcon, SparkIcon } from './Icons.jsx'
 
@@ -21,6 +22,7 @@ export default function Hero() {
           {hero.button.label}
           <span className="cta-arrow"><ArrowIcon size={16} /></span>
         </a>
+        <Hint className="hint-stacked" />
       </div>
       <Avatar areaRef={area} />
       <ProjectPanel />

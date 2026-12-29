@@ -6,6 +6,7 @@ const Icon = ({ children, size = 18 }) => (
 )
 
 export const ArrowIcon = (p) => <Icon {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>
+export const ChevronIcon = (p) => <Icon {...p}><path d="M6 9l6 6 6-6" /></Icon>
 export const MoonIcon = (p) => <Icon {...p}><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></Icon>
 export const SunIcon = (p) => (
   <Icon {...p}>

@@ -1,5 +1,5 @@
-import { building, hero } from '../data/content.js'
-import { CursorIcon } from './Icons.jsx'
+import { building } from '../data/content.js'
+import Hint from './Hint.jsx'
 
 export default function ProjectPanel() {
   return (
@@ -19,11 +19,7 @@ export default function ProjectPanel() {
           )
         })}
       </ul>
-      <p className="label hint">
-        <CursorIcon size={12} />
-        <span className="hint-mouse">{hero.hint}</span>
-        <span className="hint-touch">{hero.hintTouch}</span>
-      </p>
+      <Hint className="hint-wide" />
     </aside>
   )
 }
